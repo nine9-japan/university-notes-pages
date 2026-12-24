@@ -1,0 +1,41 @@
+name: Bootstrap university notes D1
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_create:
+        description: "Type CREATE to provision new D1 and Worker (does not switch Pages)"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: university-notes-d1-bootstrap
+  cancel-in-progress: false
+jobs:
+  bootstrap:
+    if: inputs.confirm_create == 'CREATE'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '99f264195226862abfdc187a3ef99e7ec97bc218'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Check snapshot against live main
+        run: |
+          git fetch --depth 1 origin main
+          git show FETCH_HEAD:notes.json > /tmp/current-notes.json
+          cmp notes.json /tmp/current-notes.json
+      - name: Bootstrap and verify new backend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NOTES_ADMIN_TOKEN: ${{ secrets.NOTES_ADMIN_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          BOOTSTRAP_APPROVED: "true"
+        run: node scripts/bootstrap-production.mjs
