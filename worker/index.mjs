@@ -12,11 +12,14 @@ function headers(request,env,isPublic=false){
 const fail=(status,msg)=>{throw new ApiError(status,msg);};
 async function authenticate(request,env) {
   const token=env.ADMIN_TOKEN;
-  if(typeof token!=='string'||token.length<32) fail(503,'Admin API not configured');
+  const verifier=env.ADMIN_TOKEN_SHA256;
+  if(verifier!==undefined&&!/^[0-9a-f]{64}$/i.test(verifier)) fail(503,'Admin API not configured');
+  if(verifier===undefined&&(typeof token!=='string'||token.length<32)) fail(503,'Admin API not configured');
   const supplied=request.headers.get('Authorization')?.match(/^Bearer (.{1,512})$/)?.[1];
   if(!supplied) fail(401,'Unauthorized');
   const hash=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
-  const [a,b]=await Promise.all([hash(token),hash(supplied)]);
+  const a=verifier===undefined?await hash(token):Uint8Array.from(verifier.match(/../g),x=>parseInt(x,16));
+  const b=await hash(supplied);
   let diff=0; for(let i=0;i<a.length;i++) diff|=a[i]^b[i];
   if(diff) fail(401,'Unauthorized');
 }
