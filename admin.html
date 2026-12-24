@@ -1,0 +1,32 @@
+<!doctype html><html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>大学講義ノート庫 | 管理</title>
+<link rel="stylesheet" href="./catalog.css"><link rel="stylesheet" href="./admin.css">
+<script src="./catalog-config.js" defer></script><script src="./admin.js" defer></script>
+</head><body class="catalog"><main class="catalog-width catalog-main">
+<a href="./">← ノート庫へ</a><h1>大学講義ノート庫 管理</h1>
+<p>PDFはDriveに保存します。ここではノート情報と公開状態を管理します。</p>
+<form id="connect"><label>管理用APIトークン <input id="token" type="password" autocomplete="off" required></label><button class="catalog-primary">接続・再読込</button></form>
+<p id="status" role="status" aria-live="polite">未接続</p>
+<section id="work" hidden>
+<h2>ノート一覧</h2><label>ノートを選択 <select id="notes"></select></label>
+<button id="new" type="button">新規下書き</button>
+<h2 id="editor-heading">下書き</h2>
+<form id="edit">
+<label>タイトル <input name="title" required maxlength="300"></label>
+<label>科目 <input name="subject" required maxlength="200"></label>
+<label>Google DriveのファイルID <input name="driveFileId" required pattern="[A-Za-z0-9_\-]{10,200}"></label>
+<label>Driveリソースキー（任意） <input name="resourceKey"></label>
+<label>学年 <input name="grade"></label><label>学期 <input name="semester"></label>
+<label>授業回 <input name="classSession"></label><label>授業日 <input name="classDate"></label>
+<label>検索語（1行1語） <textarea name="keyTerms"></textarea></label>
+<label>タグ（1行1語） <textarea name="tags"></textarea></label>
+<label>論点（1行1件） <textarea name="claims"></textarea></label>
+<label>根拠（1行1件） <textarea name="evidence"></textarea></label>
+<button class="catalog-primary" id="save">下書きを作成</button>
+</form>
+<div id="actions" hidden><p>非公開・削除は一覧への掲載のみ停止します。Drive自体の共有権限は変わりません。</p>
+<button id="publish" type="button">公開する</button><button id="unpublish" type="button">非公開にする</button><button id="delete" type="button">一覧から削除</button><button id="notify" type="button">通知を再試行</button>
+</div></section>
+</main></body></html>

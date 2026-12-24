@@ -1,38 +1,22 @@
 # 大学講義ノート庫
 
-サイト本体と `notes.json` は GitHub Pages の `main` ブランチ直下から配信します。PDF は Google Drive の学年・学期・科目フォルダに置き、閲覧画面は Drive のプレビューを埋め込みます。
+公開ページ: https://nine9-japan.github.io/university-notes-pages/
+管理ページ: https://nine9-japan.github.io/university-notes-pages/admin.html
+
+2026-12-24から、ノートの公開情報は Cloudflare Workers + D1 で管理します。GitHub Pages は画面のみを配信し、PDF は従来どおり Google Drive に保存します。ノート追加・編集ごとの GitHub push は不要です。
 
 ## ノートを追加する
 
-1. Google Drive の該当する科目フォルダに PDF を置きます。PDF の共有設定で「一般的なアクセス」を「リンクを知っている全員」、「権限」を「閲覧者」にします。
-2. Drive のリンクの `/d/` の直後にあるファイルIDをコピーし、`notes.json` の配列に1件追加します。保存して `main` に push すると、GitHub Pages に反映されます。
+1. Google Drive に PDF を置き、一般公開するPDFのみ「リンクを知っている全員・閲覧者」に設定します。
+2. 管理ページで専用管理用トークンを入力し、接続します。
+3. タイトル、科目、DriveファイルIDなどを入力して下書きを作成します。
+4. 内容と公開範囲を確認して「公開する」を押します。公開一覧は次回読み込みから反映され、Discord通知はWorkerが送信します。
 
-```json
-{
-  "driveFileId": "DRIVE_FILE_ID",
-  "title": "講義ノートの題名",
-  "subject": "科目名",
-  "grade": "1年",
-  "semester": "後期",
-  "classSession": "第11回",
-  "classDate": "2026-11-26",
-  "keyTerms": ["検索キーワード"]
-}
-```
+既存の73件は同じID・同じ内容で移行済みです。非公開・削除はノート庫の掲載を止めるだけで、元のDriveファイルの公開権限は変わりません。通知失敗時は管理画面でDiscordの受信を確認したうえで再試行してください。
 
-必須項目は `driveFileId`、`title`、`subject` です。Drive の共有リンクに `resourcekey` がある場合は、`resourceKey` も追加します。既存ノートの `id` は詳細ページのURLに使われます。
+## API・開発
 
-各科目フォルダには非掲載のファイルも置けます。一般公開するPDFだけに閲覧権限を付けてください。
+公開API: https://university-notes-pages-api-20261224.teikyo-notifier.workers.dev/api/notes
+管理APIは Bearer 認証必須。トークンとWebhookは秘密情報としてWorker Secretsで管理し、リポジトリやブラウザの保存領域には置かないでください。
 
-## Discord 通知
-
-`main` ブランチの `notes.json` に新しいノートが追加されると、GitHub Actions（`.github/workflows/notify-discord.yml`）が差分を検知して Discord へ自動通知します（既存ノートの編集や過去分の一括送信は行いません）。
-
-### 初期設定
-
-1. Discord の通知先チャンネルで「チャンネルを編集 → 連携サービス → ウェブフック」から Webhook を作成し、URL をコピーします。
-2. このリポジトリの **Settings → Secrets and variables → Actions → New repository secret** で、名前を `DISCORD_WEBHOOK_URL`、値にコピーした Webhook URL を登録します。
-
-### 手動通知・テスト送信
-
-Actions タブの **Notify Discord on New Notes → Run workflow** から手動実行できます。`note_id` を空欄にすると最新1件を通知し、`dry_run` を `true` にすると Discord へ送信せずログ出力のみ確認できます。
+Worker、D1マイグレーション、検証コード、管理API仕様は [d1-staging ブランチ](https://github.com/nine9-japan/university-notes-pages/tree/d1-staging) の [DEVELOPMENT-D1.md](https://github.com/nine9-japan/university-notes-pages/blob/d1-staging/DEVELOPMENT-D1.md) を参照してください。開発版の初期スナップショットは移行時のバックアップであり、現在の公開データではありません。実運用の旧 notes.json と push 通知ワークフローは廃止しました。旧方式の自動投稿処理は新管理APIへ変更してください。
