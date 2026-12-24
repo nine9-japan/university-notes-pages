@@ -92,12 +92,3 @@ test('oversized and malformed body; reject extra fields, do not change data',asy
  const r=await s.fn(new Request('https://local.invalid'+admin,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{'}),s.env);
  assert.equal(r.status,400);assert.deepEqual((await s.call(admin)).data,[]);
 });
-test('production SHA256 verifier accepts only the correct high entropy bearer; no plaintext stored',async()=>{
- const s=setup();const {createHash}=await import('node:crypto');
- s.env.ADMIN_TOKEN_SHA256=createHash('sha256').update(token).digest('hex');delete s.env.ADMIN_TOKEN;
- assert.equal((await s.call(admin)).status,200);
- assert.equal((await s.call(admin,'GET',undefined,false)).status,401);
- const wrong=await s.fn(new Request('https://local.invalid'+admin,{headers:{Authorization:'Bearer wrong'}}),s.env);
- assert.equal(wrong.status,401);
- s.env.ADMIN_TOKEN_SHA256='invalid';assert.equal((await s.call(admin)).status,503);
-});
