@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.local/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+.wrangler.production.json
+.wrangler.production-secrets.json

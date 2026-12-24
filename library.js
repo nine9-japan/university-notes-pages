@@ -307,11 +307,14 @@ byId("filter-toggle").addEventListener("click", (event) => {
 
 async function loadCatalog() {
   const loading = byId("loading");
+  loading.hidden = false;
   loading.textContent = "ノートを読み込み中…";
   try {
-    const response = await fetch("./notes.json", { cache: "no-cache" });
+    if (!window.NOTES_API_BASE) throw new Error("Catalog API is not configured");
+    const response = await fetch(new URL("/api/notes", window.NOTES_API_BASE), { cache: "no-store", credentials: "omit" });
     if (!response.ok) throw new Error("Catalog load failed");
     const data = await response.json();
+    if (!Array.isArray(data)) throw new Error("Invalid catalog response");
     notes = data.map((note) => ({
       ...note,
       searchText: normalize([note.title, note.subject, note.grade, note.semester, note.classSession, note.classDate,
@@ -324,6 +327,9 @@ async function loadCatalog() {
     console.error(error);
     const retry = make("button", "catalog-link", "再試行");
     retry.addEventListener("click", loadCatalog, { once: true });
+    notes = [];
+    catalog.hidden = true;
+    reader.hidden = true;
     loading.replaceChildren("ノートを読み込めませんでした。 ", retry);
   }
 }

@@ -1,0 +1,3 @@
+# Local-only example; create your own random value. Do not deploy this.
+ADMIN_TOKEN=replace-with-at-least-32-random-characters
+# DISCORD_WEBHOOK_URL intentionally absent for local tests.

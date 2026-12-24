@@ -1,0 +1,19 @@
+{
+  "name": "university-notes-pages-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "dev": "wrangler dev --local --port 8787 --ip 127.0.0.1",
+    "migrate:local": "wrangler d1 migrations apply NOTES_DB --local",
+    "seed:local": "node scripts/generate-seed.mjs && wrangler d1 execute NOTES_DB --local --file .local/seed.sql",
+    "pretest": "node scripts/generate-seed.mjs",
+    "preview": "node scripts/serve-preview.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.3.0",
+    "miniflare": "5.20261217.1",
+    "wrangler": "4.177.0"
+  }
+}

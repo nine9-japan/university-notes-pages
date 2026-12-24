@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "university-notes-dynamic-dev",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "d1_databases": [{
+    "binding": "NOTES_DB",
+    "database_name": "university-notes-local-only",
+    "database_id": "00000000-0000-4000-8000-000000000000",
+    "migrations_dir": "migrations"
+  }],
+  "vars": {
+    "PUBLIC_SITE_URL": "https://nine9-japan.github.io/university-notes-pages/",
+    "ADMIN_ORIGINS": "https://nine9-japan.github.io,http://127.0.0.1:8000,http://localhost:8000"
+  }
+}
